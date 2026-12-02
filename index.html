@@ -63,8 +63,25 @@
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div class="bg-gray-800 p-6 rounded-xl shadow">
                         <h3 class="text-xl font-bold mb-4 text-indigo-300">Миний Профайл</h3>
-                        <div id="myProfileCard" class="space-y-3">
+                        <div id="myProfileCard" class="space-y-2 mb-4">
                             <!-- Dynamic Profile Info -->
+                        </div>
+                        <!-- Profile Editor -->
+                        <div class="border-t border-gray-700 pt-4 space-y-3">
+                            <h4 class="font-bold text-sm text-yellow-300">Профайлаа шинэчлэх</h4>
+                            <div>
+                                <label class="block text-xs text-gray-400 mb-1">Өндөр</label>
+                                <input type="text" id="editHeight" placeholder="Жишээ нь: 165 см" class="w-full bg-gray-700 border border-gray-600 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-400 mb-1">Дуртай спорт</label>
+                                <input type="text" id="editSport" placeholder="Жишээ нь: Сагсан бөмбөг" class="w-full bg-gray-700 border border-gray-600 rounded p-2 text-sm">
+                            </div>
+                            <div>
+                                <label class="block text-xs text-gray-400 mb-1">Дуртай зүйлс</label>
+                                <input type="text" id="editHobbies" placeholder="Жишээ нь: Тоглоом тоглох" class="w-full bg-gray-700 border border-gray-600 rounded p-2 text-sm">
+                            </div>
+                            <button onclick="updateProfile()" class="w-full bg-indigo-600 hover:bg-indigo-700 py-2 rounded text-sm font-bold">Мэдээлэл хадгалах</button>
                         </div>
                     </div>
                     <div class="bg-gray-800 p-6 rounded-xl shadow">
@@ -157,7 +174,7 @@
                     <!-- Tournaments & Rewards -->
                     <div class="bg-gray-800 p-6 rounded-xl shadow">
                         <h3 class="text-xl font-bold mb-2 text-indigo-300">🏆 Тэмцээнүүд & Шагнал</h3>
-                        <p class="text-sm text-gray-400 mb-4">Standoff, Mobile Legends, Roblox тэмцээнүүд</p>
+                        <p class="text-sm text-gray-400 mb-4">Standoff 2, Mobile Legends, Roblox тэмцээнүүд</p>
                         <div id="tournamentList" class="space-y-3 mb-4">
                             <!-- Tournaments -->
                         </div>
@@ -194,7 +211,6 @@
 
     <!-- JS Logic -->
     <script>
-        // LocalStorage DB Initialization
         let users = JSON.parse(localStorage.getItem('7v_users')) || [];
         let currentUser = JSON.parse(localStorage.getItem('7v_current')) || null;
         let grades = JSON.parse(localStorage.getItem('7v_grades')) || [];
@@ -203,10 +219,10 @@
         let garticPrompts = JSON.parse(localStorage.getItem('7v_gartic')) || ["Ангийн дарга хичээл тасалжээ", "БТ-ийн цагаар футболд тоглосон нь"];
         let tournaments = JSON.parse(localStorage.getItem('7v_tournaments')) || [
             { name: "Standoff 2 7в Цом", game: "Standoff 2", reward: "1-р байр: 5000₮ + Шоколад", status: "Бүртгэл явагдаж байна" },
-            { name: "Mobile Legends Ангийн лиг", game: "Mobile Legends", reward: "Ялагчид тусгай цом", status: "Эхлэхэд бэлэн" }
+            { name: "Mobile Legends Ангийн лиг", game: "Mobile Legends", reward: "Ялагчид тусгай цом", status: "Эхлэхэд бэлэн" },
+            { name: "Roblox Obby Тэмцээн", game: "Roblox", reward: "Ялагчид тусгай эрх", status: "Бүртгэл явагдаж байна" }
         ];
 
-        // Save data helper
         function saveData() {
             localStorage.setItem('7v_users', JSON.stringify(users));
             localStorage.setItem('7v_current', JSON.stringify(currentUser));
@@ -237,7 +253,7 @@
                 const newUser = {
                     username,
                     password,
-                    role: users.length === 0 ? 'admin' : 'student', // Анхны хэрэглэгч админ болно
+                    role: users.length === 0 ? 'admin' : 'student',
                     title: users.length === 0 ? '👑 Админ' : 'Сурагч',
                     height: '160 см',
                     sport: 'Сагсан бөмбөг',
@@ -279,13 +295,11 @@
             authSection.classList.add('hidden');
             dashboardSection.classList.remove('hidden');
 
-            // Render Nav
             userNav.innerHTML = `
                 <span class="text-sm font-bold text-indigo-300">${currentUser.username} (${currentUser.title || currentUser.role})</span>
                 <button onclick="logout()" class="bg-red-600 hover:bg-red-700 px-3 py-1 rounded text-sm">Гарах</button>
             `;
 
-            // Admin tab visibility
             if (currentUser.role === 'admin' || currentUser.role === 'teacher') {
                 document.getElementById('adminTabBtn').classList.remove('hidden');
                 document.getElementById('teacherGradeControl').classList.remove('hidden');
@@ -324,9 +338,25 @@
                 <p><strong>Дуртай спорт:</strong> ${currentUser.sport || 'Бүртгэгдээгүй'}</p>
                 <p><strong>Дуртай зүйлс:</strong> ${currentUser.hobbies || 'Бүртгэгдээгүй'}</p>
             `;
+            document.getElementById('editHeight').value = currentUser.height || '';
+            document.getElementById('editSport').value = currentUser.sport || '';
+            document.getElementById('editHobbies').value = currentUser.hobbies || '';
         }
 
-        // Grades Logic
+        function updateProfile() {
+            currentUser.height = document.getElementById('editHeight').value.trim();
+            currentUser.sport = document.getElementById('editSport').value.trim();
+            currentUser.hobbies = document.getElementById('editHobbies').value.trim();
+
+            let uIndex = users.findIndex(u => u.username === currentUser.username);
+            if (uIndex !== -1) {
+                users[uIndex] = currentUser;
+            }
+            saveData();
+            renderProfile();
+            alert('Профайл амжилттай шинэчлэгдлээ!');
+        }
+
         const subjectsList = [
             "Монгол хэл 7", "Үндэсний бичиг 7", "Уран зохиол 7", "Англи хэл 7", "Орос хэл",
             "Математик 7", "Физик 7", "Хими 7", "Биологи 7", "Газар зүй 7",
@@ -382,7 +412,6 @@
             document.getElementById('gradesTableContainer').innerHTML = html;
         }
 
-        // Chat Logic
         function renderChat() {
             const chatMsgs = document.getElementById('chatMessages');
             const chatRecipient = document.getElementById('chatRecipient');
@@ -411,7 +440,6 @@
             renderChat();
         }
 
-        // Couples Logic
         function proposeCouple() {
             const partner = document.getElementById('partnerNameInput').value.trim();
             if (!partner || !users.find(u => u.username === partner)) {
@@ -437,7 +465,6 @@
             `).join('') || '<p class="text-gray-400 text-sm">Одоогоор хос байхгүй байна.</p>';
         }
 
-        // Games Logic
         function addGarticPrompt() {
             const p = document.getElementById('garticInput').value.trim();
             if (!p) return;
@@ -448,8 +475,10 @@
         }
 
         function updateGarticPrompt() {
-            const randomPrompt = garticPrompts[Math.floor(Math.random() * garticPrompts.length)];
-            document.getElementById('garticBox').innerText = `"${randomPrompt}"`;
+            if (garticPrompts.length > 0) {
+                const randomPrompt = garticPrompts[Math.floor(Math.random() * garticPrompts.length)];
+                document.getElementById('garticBox').innerText = `"${randomPrompt}"`;
+            }
         }
         setInterval(updateGarticPrompt, 5000);
 
@@ -465,7 +494,7 @@
 
         function createTournament() {
             const name = prompt('Тэмцээний нэр:');
-            const game = prompt('Тоглоом (Standoff / Mobile Legends / Roblox):');
+            const game = prompt('Тоглоом (Standoff 2 / Mobile Legends / Roblox):');
             const reward = prompt('Шагнал:');
             if (name && game) {
                 tournaments.push({ name, game, reward: reward || 'Шагналтай', status: 'Бүртгэл явагдаж байна' });
@@ -474,7 +503,6 @@
             }
         }
 
-        // Admin Management
         function renderAdminTable() {
             const tbody = document.getElementById('adminUserTable');
             tbody.innerHTML = users.map(u => `
@@ -512,7 +540,6 @@
             }
         }
 
-        // Run app on load
         window.onload = initApp;
     </script>
 </body>
