@@ -1,223 +1,519 @@
-
 <!DOCTYPE html>
 <html lang="mn">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Монгол 7В анги</title>
-  <link rel="stylesheet" href="style.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7в Ангийн Портал</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
 </head>
+<body class="bg-gray-900 text-gray-100 min-h-screen flex flex-col">
 
-<body>
+    <!-- Navbar -->
+    <header class="bg-gray-800 border-b border-gray-700 p-4 flex justify-between items-center shadow-md">
+        <h1 class="text-xl font-bold text-indigo-400">🏫 7в Ангийн Портал</h1>
+        <div id="userNav" class="flex items-center gap-4">
+            <!-- Dynamic User Status -->
+        </div>
+    </header>
 
-<header>
-  <h1>🇲🇳 Монгол 7В анги</h1>
-  <p>Нэг анги. Нэг хамт олон.</p>
-  <p>7В ангийн цахим орчин</p>
-</header>
+    <!-- Main Container -->
+    <main class="flex-grow container mx-auto p-4 max-w-6xl">
 
-<nav>
-  <button onclick="showPage('home')">Нүүр</button>
-  <button onclick="showPage('profiles')">Сурагчид</button>
-  <button onclick="showPage('couples')">Хосууд</button>
-  <button onclick="showPage('chat')">Чат</button>
-  <button onclick="showPage('games')">Тоглоом</button>
-  <button onclick="showPage('grades')">Дүн</button>
-  <button onclick="showPage('teacher')">Багш</button>
-</nav>
+        <!-- AUTH SECTION -->
+        <section id="authSection" class="max-w-md mx-auto bg-gray-800 p-6 rounded-xl shadow-lg mt-10">
+            <h2 id="authTitle" class="text-2xl font-bold mb-6 text-center text-indigo-300">Нэвтрэх / Бүртгүүлэх</h2>
+            <form id="authForm" onsubmit="handleAuth(event)" class="space-y-4">
+                <div>
+                    <label class="block text-sm font-medium mb-1">Хэрэглэгчийн нэр</label>
+                    <input type="text" id="usernameInput" required class="w-full bg-gray-700 border border-gray-600 rounded p-2 focus:outline-none focus:border-indigo-500">
+                </div>
+                <div>
+                    <label class="block text-sm font-medium mb-1">Нууц үг</label>
+                    <input type="password" id="passwordInput" required class="w-full bg-gray-700 border border-gray-600 rounded p-2 focus:outline-none focus:border-indigo-500">
+                </div>
+                <div class="flex justify-between items-center text-sm">
+                    <label class="flex items-center gap-2 cursor-pointer">
+                        <input type="checkbox" id="isRegisterMode" onchange="toggleAuthMode()" class="rounded bg-gray-700 border-gray-600">
+                        Бүртгүүлэх
+                    </label>
+                </div>
+                <button type="submit" id="authBtn" class="w-full bg-indigo-600 hover:bg-indigo-700 transition p-2 rounded font-bold">Нэвтрэх</button>
+            </form>
+            <p class="text-xs text-gray-400 mt-4 text-center">*(Анхны үүссэн хэрэглэгч автоматаар АДМИН эрхтэй болно)*</p>
+        </section>
 
-<main>
+        <!-- DASHBOARD SECTION (Hidden by default) -->
+        <section id="dashboardSection" class="hidden space-y-6">
+            
+            <!-- Tabs Menu -->
+            <div class="flex flex-wrap gap-2 border-b border-gray-700 pb-2">
+                <button onclick="switchTab('profile')" class="tab-btn px-4 py-2 rounded bg-indigo-600 font-medium">Профайл & Хосууд</button>
+                <button onclick="switchTab('grades')" class="tab-btn px-4 py-2 rounded bg-gray-800 hover:bg-gray-700 font-medium">Дүнгийн систем</button>
+                <button onclick="switchTab('chat')" class="tab-btn px-4 py-2 rounded bg-gray-800 hover:bg-gray-700 font-medium">Чаат</button>
+                <button onclick="switchTab('games')" class="tab-btn px-4 py-2 rounded bg-gray-800 hover:bg-gray-700 font-medium">Тоглоом & Тэмцээн</button>
+                <button id="adminTabBtn" onclick="switchTab('admin')" class="tab-btn px-4 py-2 rounded bg-red-900 hover:bg-red-800 font-medium hidden">Админ хяналт</button>
+            </div>
 
-<section id="home" class="page active">
-  <h2>Нүүр хуудас</h2>
+            <!-- Tab 1: Profile & Favorites & Couples -->
+            <div id="tab-profile" class="tab-content space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="bg-gray-800 p-6 rounded-xl shadow">
+                        <h3 class="text-xl font-bold mb-4 text-indigo-300">Миний Профайл</h3>
+                        <div id="myProfileCard" class="space-y-3">
+                            <!-- Dynamic Profile Info -->
+                        </div>
+                    </div>
+                    <div class="bg-gray-800 p-6 rounded-xl shadow">
+                        <h3 class="text-xl font-bold mb-4 text-indigo-300">💖 Ангийн Хосууд</h3>
+                        <div id="couplesList" class="space-y-3 mb-4">
+                            <!-- Couples list -->
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="text" id="partnerNameInput" placeholder="Хосоо сонгох нэр..." class="flex-grow bg-gray-700 border border-gray-600 rounded p-2">
+                            <button onclick="proposeCouple()" class="bg-pink-600 hover:bg-pink-700 px-4 py-2 rounded font-bold">Хослох</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-  <div class="grid">
-    <div class="card">
-      <h3>Сурагчид</h3>
-      <h1 id="studentCount">0</h1>
-    </div>
+            <!-- Tab 2: Grades -->
+            <div id="tab-grades" class="tab-content hidden space-y-6">
+                <div class="bg-gray-800 p-6 rounded-xl shadow">
+                    <h3 class="text-xl font-bold mb-4 text-indigo-300">📚 7-р ангийн Хичээлүүд (0-100 оноо)</h3>
+                    <div id="teacherGradeControl" class="mb-6 hidden bg-gray-700 p-4 rounded">
+                        <h4 class="font-bold mb-2 text-yellow-300">Багшийн / Админы дүн оруулах самбар</h4>
+                        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                            <select id="gradeStudentSelect" class="bg-gray-800 border border-gray-600 rounded p-2"></select>
+                            <select id="gradeSubjectSelect" class="bg-gray-800 border border-gray-600 rounded p-2">
+                                <option>Монгол хэл 7</option>
+                                <option>Үндэсний бичиг 7</option>
+                                <option>Уран зохиол 7</option>
+                                <option>Англи хэл 7</option>
+                                <option>Орос хэл</option>
+                                <option>Математик 7</option>
+                                <option>Физик 7</option>
+                                <option>Хими 7</option>
+                                <option>Биологи 7</option>
+                                <option>Газар зүй 7</option>
+                                <option>Мэдээллийн технологи 7</option>
+                                <option>Дизайн технологи</option>
+                                <option>Түүх 7</option>
+                                <option>Нийгэм судлал 7</option>
+                                <option>Иргэний ёс зүйн боловсрол 7</option>
+                                <option>Хөгжим 7</option>
+                                <option>Дүрслэх урлаг 6-7</option>
+                                <option>Эрүүл мэнд</option>
+                                <option>Биеийн тамир</option>
+                            </select>
+                            <input type="number" id="gradeScoreInput" min="0" max="100" placeholder="Оноо (0-100)" class="bg-gray-800 border border-gray-600 rounded p-2">
+                            <button onclick="submitGrade()" class="bg-green-600 hover:bg-green-700 font-bold rounded p-2">Дүн хадгалах</button>
+                        </div>
+                    </div>
+                    <div id="gradesTableContainer" class="overflow-x-auto">
+                        <!-- Grades displayed here -->
+                    </div>
+                </div>
+            </div>
 
-    <div class="card">
-      <h3>Хосууд</h3>
-      <h1 id="coupleCount">0</h1>
-    </div>
+            <!-- Tab 3: Chat -->
+            <div id="tab-chat" class="tab-content hidden space-y-6">
+                <div class="bg-gray-800 p-6 rounded-xl shadow flex flex-col h-[500px]">
+                    <h3 class="text-xl font-bold mb-4 text-indigo-300">💬 Ангийн Чаат & Хувийн зурвас</h3>
+                    <div id="chatMessages" class="flex-grow overflow-y-auto bg-gray-900 p-4 rounded space-y-3 mb-4">
+                        <!-- Messages -->
+                    </div>
+                    <div class="flex gap-2">
+                        <select id="chatRecipient" class="bg-gray-700 border border-gray-600 rounded p-2">
+                            <option value="all">Бүгдэд (Нийтийн)</option>
+                        </select>
+                        <input type="text" id="chatInput" placeholder="Мессеж бичих..." class="flex-grow bg-gray-700 border border-gray-600 rounded p-2">
+                        <button onclick="sendMessage()" class="bg-indigo-600 hover:bg-indigo-700 px-6 py-2 rounded font-bold">Илгээх</button>
+                    </div>
+                </div>
+            </div>
 
-    <div class="card">
-      <h3>Тоглоомууд</h3>
-      <h1>6+</h1>
-    </div>
-  </div>
+            <!-- Tab 4: Games & Tournaments -->
+            <div id="tab-games" class="tab-content hidden space-y-6">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <!-- Gartic Phone Mini Game -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow flex flex-col justify-between">
+                        <div>
+                            <h3 class="text-xl font-bold mb-2 text-indigo-300">🎨 Gartic.Phone Mini</h3>
+                            <p class="text-sm text-gray-400 mb-4">Өгүүлбэр бичиж, бусдад дамжуулан зурах хөгжилтэй тоглоом!</p>
+                            <div id="garticBox" class="bg-gray-900 p-4 rounded h-40 flex items-center justify-center text-center text-gray-300 mb-4">
+                                "Ангийн хамгийн хөөрхөн сурагч математикийн хичээл дээр унтаж байна"
+                            </div>
+                        </div>
+                        <div class="flex gap-2">
+                            <input type="text" id="garticInput" placeholder="Шинэ өгүүлбэр нэмэх..." class="flex-grow bg-gray-700 border border-gray-600 rounded p-2">
+                            <button onclick="addGarticPrompt()" class="bg-purple-600 hover:bg-purple-700 px-4 py-2 rounded font-bold">Оруулах</button>
+                        </div>
+                    </div>
 
-  <div class="card">
-    <h3>Зар мэдээлэл</h3>
-    <div id="announcements"></div>
-  </div>
+                    <!-- Tournaments & Rewards -->
+                    <div class="bg-gray-800 p-6 rounded-xl shadow">
+                        <h3 class="text-xl font-bold mb-2 text-indigo-300">🏆 Тэмцээнүүд & Шагнал</h3>
+                        <p class="text-sm text-gray-400 mb-4">Standoff, Mobile Legends, Roblox тэмцээнүүд</p>
+                        <div id="tournamentList" class="space-y-3 mb-4">
+                            <!-- Tournaments -->
+                        </div>
+                        <div id="tournamentControl" class="hidden">
+                            <button onclick="createTournament()" class="w-full bg-yellow-600 hover:bg-yellow-700 py-2 rounded font-bold text-gray-900">Шинэ тэмцээн зарлах (Админ)</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-  <div class="card">
-    <h3>Өөрийн профайл үүсгэх</h3>
+            <!-- Tab 5: Admin Control Panel -->
+            <div id="tab-admin" class="tab-content hidden space-y-6">
+                <div class="bg-gray-800 p-6 rounded-xl shadow">
+                    <h3 class="text-xl font-bold mb-4 text-red-400">⚡ Админы Удирдлагын Самбар</h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="border-b border-gray-700 text-gray-400">
+                                    <th class="p-3">Хэрэглэгч</th>
+                                    <th class="p-3">Үүрэг / Цол</th>
+                                    <th class="p-3">Үйлдлүүд</th>
+                                </tr>
+                            </thead>
+                            <tbody id="adminUserTable">
+                                <!-- Users list -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
 
-    <input id="name" placeholder="Нэр эсвэл хоч">
-    <input id="height" placeholder="Өндөр (заавал биш)">
-    <input id="sport" placeholder="Дуртай спорт">
-    <input id="hobbies" placeholder="Дуртай зүйлс">
-    <input id="favoriteGames" placeholder="Дуртай тоглоом">
-    <textarea id="about" placeholder="Өөрийгөө танилцуул"></textarea>
+        </section>
+    </main>
 
-    <button onclick="createProfile()">Профайл үүсгэх</button>
-  </div>
-</section>
+    <!-- JS Logic -->
+    <script>
+        // LocalStorage DB Initialization
+        let users = JSON.parse(localStorage.getItem('7v_users')) || [];
+        let currentUser = JSON.parse(localStorage.getItem('7v_current')) || null;
+        let grades = JSON.parse(localStorage.getItem('7v_grades')) || [];
+        let messages = JSON.parse(localStorage.getItem('7v_messages')) || [];
+        let couples = JSON.parse(localStorage.getItem('7v_couples')) || [];
+        let garticPrompts = JSON.parse(localStorage.getItem('7v_gartic')) || ["Ангийн дарга хичээл тасалжээ", "БТ-ийн цагаар футболд тоглосон нь"];
+        let tournaments = JSON.parse(localStorage.getItem('7v_tournaments')) || [
+            { name: "Standoff 2 7в Цом", game: "Standoff 2", reward: "1-р байр: 5000₮ + Шоколад", status: "Бүртгэл явагдаж байна" },
+            { name: "Mobile Legends Ангийн лиг", game: "Mobile Legends", reward: "Ялагчид тусгай цом", status: "Эхлэхэд бэлэн" }
+        ];
 
-<section id="profiles" class="page">
-  <h2>Манай сурагчид</h2>
-  <div id="studentList" class="grid"></div>
-</section>
+        // Save data helper
+        function saveData() {
+            localStorage.setItem('7v_users', JSON.stringify(users));
+            localStorage.setItem('7v_current', JSON.stringify(currentUser));
+            localStorage.setItem('7v_grades', JSON.stringify(grades));
+            localStorage.setItem('7v_messages', JSON.stringify(messages));
+            localStorage.setItem('7v_couples', JSON.stringify(couples));
+            localStorage.setItem('7v_gartic', JSON.stringify(garticPrompts));
+            localStorage.setItem('7v_tournaments', JSON.stringify(tournaments));
+        }
 
-<section id="couples" class="page">
-  <h2>Хосууд ба найзууд</h2>
+        function toggleAuthMode() {
+            const isReg = document.getElementById('isRegisterMode').checked;
+            document.getElementById('authTitle').innerText = isReg ? 'Бүртгүүлэх' : 'Нэвтрэх';
+            document.getElementById('authBtn').innerText = isReg ? 'Бүртгүүлэх' : 'Нэвтрэх';
+        }
 
-  <div class="card">
-    <h3>Хос үүсгэх</h3>
+        function handleAuth(e) {
+            e.preventDefault();
+            const username = document.getElementById('usernameInput').value.trim();
+            const password = document.getElementById('passwordInput').value.trim();
+            const isReg = document.getElementById('isRegisterMode').checked;
 
-    <select id="person1"></select>
-    <select id="person2"></select>
+            if (isReg) {
+                if (users.find(u => u.username === username)) {
+                    alert('Энэ нэр аль хэдийн бүртгэгдсэн байна!');
+                    return;
+                }
+                const newUser = {
+                    username,
+                    password,
+                    role: users.length === 0 ? 'admin' : 'student', // Анхны хэрэглэгч админ болно
+                    title: users.length === 0 ? '👑 Админ' : 'Сурагч',
+                    height: '160 см',
+                    sport: 'Сагсан бөмбөг',
+                    hobbies: 'Тоглоом тоглох, зурах'
+                };
+                users.push(newUser);
+                currentUser = newUser;
+                alert('Бүртгэл амжилттай! ' + (newUser.role === 'admin' ? 'Та системд АДМИН эрхээр орлоо!' : ''));
+            } else {
+                const found = users.find(u => u.username === username && u.password === password);
+                if (!found) {
+                    alert('Хэрэглэгчийн нэр эсвэл нууц үг буруу байна!');
+                    return;
+                }
+                currentUser = found;
+            }
+            saveData();
+            initApp();
+        }
 
-    <button onclick="createCouple()">Хос үүсгэх</button>
-  </div>
+        function logout() {
+            currentUser = null;
+            saveData();
+            initApp();
+        }
 
-  <div id="coupleList" class="grid"></div>
-</section>
+        function initApp() {
+            const authSection = document.getElementById('authSection');
+            const dashboardSection = document.getElementById('dashboardSection');
+            const userNav = document.getElementById('userNav');
 
-<section id="chat" class="page">
-  <h2>Ангийн чат</h2>
+            if (!currentUser) {
+                authSection.classList.remove('hidden');
+                dashboardSection.classList.add('hidden');
+                userNav.innerHTML = '';
+                return;
+            }
 
-  <div class="card">
-    <div id="messages"></div>
+            authSection.classList.add('hidden');
+            dashboardSection.classList.remove('hidden');
 
-    <input id="chatName" placeholder="Хоч">
-    <input id="chatInput" placeholder="Мессеж бичих">
+            // Render Nav
+            userNav.innerHTML = `
+                <span class="text-sm font-bold text-indigo-300">${currentUser.username} (${currentUser.title || currentUser.role})</span>
+                <button onclick="logout()" class="bg-red-600 hover:bg-red-700 px-3 py-1 rounded text-sm">Гарах</button>
+            `;
 
-    <button onclick="sendMessage()">Илгээх</button>
-  </div>
-</section>
+            // Admin tab visibility
+            if (currentUser.role === 'admin' || currentUser.role === 'teacher') {
+                document.getElementById('adminTabBtn').classList.remove('hidden');
+                document.getElementById('teacherGradeControl').classList.remove('hidden');
+                document.getElementById('tournamentControl').classList.remove('hidden');
+            } else {
+                document.getElementById('adminTabBtn').classList.add('hidden');
+                document.getElementById('teacherGradeControl').classList.add('hidden');
+                document.getElementById('tournamentControl').classList.add('hidden');
+            }
 
-<section id="games" class="page">
-  <h2>Ангийн тоглоомууд</h2>
+            renderProfile();
+            renderGrades();
+            renderChat();
+            renderCouples();
+            renderTournaments();
+            renderAdminTable();
+            populateGradeSelects();
+        }
 
-  <div class="grid">
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('.tab-btn').forEach(el => {
+                el.classList.remove('bg-indigo-600');
+                el.classList.add('bg-gray-800');
+            });
+            document.getElementById('tab-' + tabName).classList.remove('hidden');
+            event.target.classList.remove('bg-gray-800');
+            event.target.classList.add('bg-indigo-600');
+        }
 
-    <div class="card">
-      <h3>Зураг таах</h3>
-      <p>Зураг зурж найзуудаараа таалгаарай.</p>
-      <button onclick="startDrawing()">Тоглох</button>
-    </div>
+        function renderProfile() {
+            document.getElementById('myProfileCard').innerHTML = `
+                <p><strong>Нэр:</strong> ${currentUser.username}</p>
+                <p><strong>Цол/Эрх:</strong> <span class="text-yellow-400">${currentUser.title || currentUser.role}</span></p>
+                <p><strong>Өндөр:</strong> ${currentUser.height || 'Бүртгэгдээгүй'}</p>
+                <p><strong>Дуртай спорт:</strong> ${currentUser.sport || 'Бүртгэгдээгүй'}</p>
+                <p><strong>Дуртай зүйлс:</strong> ${currentUser.hobbies || 'Бүртгэгдээгүй'}</p>
+            `;
+        }
 
-    <div class="card">
-      <h3>Тооны тоглоом</h3>
-      <input id="guess" type="number" placeholder="1-100">
-      <button onclick="checkGuess()">Таах</button>
-      <p id="guessResult"></p>
-    </div>
+        // Grades Logic
+        const subjectsList = [
+            "Монгол хэл 7", "Үндэсний бичиг 7", "Уран зохиол 7", "Англи хэл 7", "Орос хэл",
+            "Математик 7", "Физик 7", "Хими 7", "Биологи 7", "Газар зүй 7",
+            "Мэдээллийн технологи 7", "Дизайн технологи", "Түүх 7", "Нийгэм судлал 7",
+            "Иргэний ёс зүйн боловсрол 7", "Хөгжим 7", "Дүрслэх урлаг 6-7", "Эрүүл мэнд", "Биеийн тамир"
+        ];
 
-    <div class="card">
-      <h3>Чулуу, даавуу, хайч</h3>
-      <button onclick="rps('Rock')">🪨</button>
-      <button onclick="rps('Paper')">📄</button>
-      <button onclick="rps('Scissors')">✂️</button>
-      <p id="rpsResult"></p>
-    </div>
+        function populateGradeSelects() {
+            const studentSelect = document.getElementById('gradeStudentSelect');
+            studentSelect.innerHTML = users.map(u => `<option value="${u.username}">${u.username}</option>`).join('');
+            
+            const subSelect = document.getElementById('gradeSubjectSelect');
+            subSelect.innerHTML = subjectsList.map(s => `<option value="${s}">${s}</option>`).join('');
+        }
 
-    <div class="card">
-      <h3>7В-г хэр сайн мэдэх вэ?</h3>
-      <p>Манай анги аль вэ?</p>
-      <button onclick="quiz('7В')">7В</button>
-      <button onclick="quiz('8А')">8А</button>
-      <button onclick="quiz('9Б')">9Б</button>
-      <p id="quizResult"></p>
-    </div>
+        function submitGrade() {
+            const student = document.getElementById('gradeStudentSelect').value;
+            const subject = document.getElementById('gradeSubjectSelect').value;
+            const score = parseInt(document.getElementById('gradeScoreInput').value);
 
-    <div class="card">
-      <h3>Зураг зурах</h3>
-      <canvas id="gameCanvas" width="800" height="350"></canvas>
-      <button onclick="clearCanvas()">Арилгах</button>
-    </div>
+            if (isNaN(score) || score < 0 || score > 100) {
+                alert('0-100 хооронд зөв оноо оруулна уу!');
+                return;
+            }
 
-    <div class="card">
-      <h3>Ангийн асуулт</h3>
-      <p>Өөрийн дуртай тоглоомоо бичээрэй.</p>
-      <input id="gameAnswer" placeholder="Дуртай тоглоом">
-      <button onclick="submitGameAnswer()">Илгээх</button>
-      <p id="gameAnswerResult"></p>
-    </div>
+            let existing = grades.find(g => g.student === student && g.subject === subject);
+            if (existing) {
+                existing.score = score;
+            } else {
+                grades.push({ student, subject, score });
+            }
+            saveData();
+            renderGrades();
+            alert('Дүн амжилттай хадгалагдлаа!');
+        }
 
-  </div>
-</section>
+        function renderGrades() {
+            let html = `<table class="w-full text-left border-collapse"><thead><tr class="border-b border-gray-700 text-gray-400"><th class="p-2">Сурагч</th>`;
+            subjectsList.forEach(sub => html += `<th class="p-2 text-xs">${sub}</th>`);
+            html += `</tr></thead><tbody>`;
 
-<section id="grades" class="page">
-  <h2>Сурагчдын дүн</h2>
+            users.forEach(u => {
+                html += `<tr class="border-b border-gray-700"><td class="p-2 font-bold">${u.username}</td>`;
+                subjectsList.forEach(sub => {
+                    let g = grades.find(x => x.student === u.username && x.subject === sub);
+                    let scoreText = g ? g.score : '-';
+                    let color = g ? (g.score >= 80 ? 'text-green-400' : g.score >= 60 ? 'text-yellow-400' : 'text-red-400') : 'text-gray-500';
+                    html += `<td class="p-2 ${color}">${scoreText}</td>`;
+                });
+                html += `</tr>`;
+            });
+            html += `</tbody></table>`;
+            document.getElementById('gradesTableContainer').innerHTML = html;
+        }
 
-  <div class="card">
-    <h3>Дүнгээ оруулах</h3>
+        // Chat Logic
+        function renderChat() {
+            const chatMsgs = document.getElementById('chatMessages');
+            const chatRecipient = document.getElementById('chatRecipient');
 
-    <input id="gradeName" placeholder="Сурагчийн нэр">
+            chatRecipient.innerHTML = `<option value="all">Бүгдэд (Нийтийн)</option>` + 
+                users.filter(u => u.username !== currentUser.username).map(u => `<option value="${u.username}">Хувийн: ${u.username}</option>`).join('');
 
-    <select id="gradeSubject">
-      <option value="">Хичээл сонгох</option>
-      <option>Математик</option>
-      <option>Монгол хэл</option>
-      <option>Англи хэл</option>
-      <option>Физик</option>
-      <option>Хими</option>
-      <option>Биологи</option>
-      <option>Түүх</option>
-      <option>Газарзүй</option>
-    </select>
+            chatMsgs.innerHTML = messages.map(m => {
+                if (m.recipient === 'all' || m.sender === currentUser.username || m.recipient === currentUser.username) {
+                    let tag = m.recipient !== 'all' ? `<span class="text-xs text-pink-400">[Хувийн мессеж]</span>` : '';
+                    return `<div class="bg-gray-800 p-3 rounded"><div class="flex justify-between text-xs text-gray-400 mb-1"><span><strong>${m.sender}</strong> -> ${m.recipient}</span> ${tag}</div><div>${m.text}</div></div>`;
+                }
+                return '';
+            }).join('');
+            chatMsgs.scrollTop = chatMsgs.scrollHeight;
+        }
 
-    <input id="gradeValue" type="number" min="0" max="100"
-      placeholder="Дүн (0-100)">
+        function sendMessage() {
+            const text = document.getElementById('chatInput').value.trim();
+            const recipient = document.getElementById('chatRecipient').value;
+            if (!text) return;
 
-    <button onclick="submitGrade()">Дүн илгээх</button>
-  </div>
+            messages.push({ sender: currentUser.username, recipient, text });
+            document.getElementById('chatInput').value = '';
+            saveData();
+            renderChat();
+        }
 
-  <div class="card">
-    <h3>Илгээсэн дүн</h3>
-    <div id="gradeList"></div>
-  </div>
-</section>
+        // Couples Logic
+        function proposeCouple() {
+            const partner = document.getElementById('partnerNameInput').value.trim();
+            if (!partner || !users.find(u => u.username === partner)) {
+                alert('Тийм хэрэглэгч олдсонгүй!');
+                return;
+            }
+            if (partner === currentUser.username) {
+                alert('Өөртэйгөө хослож болохгүй!');
+                return;
+            }
+            couples.push({ user1: currentUser.username, user2: partner });
+            document.getElementById('partnerNameInput').value = '';
+            saveData();
+            renderCouples();
+            alert('Хосууд амжилттай нэмэгдлээ! 💖');
+        }
 
-<section id="teacher" class="page">
-  <h2>Багшийн хэсэг</h2>
+        function renderCouples() {
+            document.getElementById('couplesList').innerHTML = couples.map(c => `
+                <div class="bg-gray-700 p-2 rounded flex justify-between items-center">
+                    <span>❤️ ${c.user1} & ${c.user2} ❤️</span>
+                </div>
+            `).join('') || '<p class="text-gray-400 text-sm">Одоогоор хос байхгүй байна.</p>';
+        }
 
-  <div class="card" id="teacherLogin">
-    <input id="teacherPassword" type="password"
-      placeholder="Багшийн нууц үг">
+        // Games Logic
+        function addGarticPrompt() {
+            const p = document.getElementById('garticInput').value.trim();
+            if (!p) return;
+            garticPrompts.push(p);
+            document.getElementById('garticInput').value = '';
+            saveData();
+            updateGarticPrompt();
+        }
 
-    <button onclick="teacherLogin()">Нэвтрэх</button>
-    <p id="teacherResult"></p>
-  </div>
+        function updateGarticPrompt() {
+            const randomPrompt = garticPrompts[Math.floor(Math.random() * garticPrompts.length)];
+            document.getElementById('garticBox').innerText = `"${randomPrompt}"`;
+        }
+        setInterval(updateGarticPrompt, 5000);
 
-  <div class="card" id="teacherDashboard" style="display:none">
-    <h2>👑 7В Classroom Master</h2>
-    <h3>Багшийн самбар</h3>
+        function renderTournaments() {
+            document.getElementById('tournamentList').innerHTML = tournaments.map(t => `
+                <div class="bg-gray-700 p-3 rounded">
+                    <h4 class="font-bold text-yellow-300">${t.name} (${t.game})</h4>
+                    <p class="text-sm text-gray-300">🎁 ${t.reward}</p>
+                    <span class="text-xs bg-indigo-900 text-indigo-200 px-2 py-0.5 rounded">${t.status}</span>
+                </div>
+            `).join('');
+        }
 
-    <textarea id="announcementInput"
-      placeholder="Зар мэдээлэл бичих"></textarea>
+        function createTournament() {
+            const name = prompt('Тэмцээний нэр:');
+            const game = prompt('Тоглоом (Standoff / Mobile Legends / Roblox):');
+            const reward = prompt('Шагнал:');
+            if (name && game) {
+                tournaments.push({ name, game, reward: reward || 'Шагналтай', status: 'Бүртгэл явагдаж байна' });
+                saveData();
+                renderTournaments();
+            }
+        }
 
-    <button onclick="postAnnouncement()">Зар оруулах</button>
+        // Admin Management
+        function renderAdminTable() {
+            const tbody = document.getElementById('adminUserTable');
+            tbody.innerHTML = users.map(u => `
+                <tr class="border-b border-gray-700">
+                    <td class="p-3 font-bold">${u.username}</td>
+                    <td class="p-3 text-yellow-400">${u.title || u.role}</td>
+                    <td class="p-3 flex gap-2 flex-wrap">
+                        ${currentUser.role === 'admin' ? `
+                            <button onclick="promoteUser('${u.username}', 'teacher', '👨‍🏫 Багш')" class="bg-blue-600 hover:bg-blue-700 px-2 py-1 rounded text-xs">Багш болгох</button>
+                            <button onclick="promoteUser('${u.username}', 'student', '⭐ Ангийн дарга')" class="bg-green-600 hover:bg-green-700 px-2 py-1 rounded text-xs">Ангийн дарга</button>
+                            <button onclick="promoteUser('${u.username}', 'student', '💧 Сугний ус')" class="bg-cyan-600 hover:bg-cyan-700 px-2 py-1 rounded text-xs">Сугний ус</button>
+                            <button onclick="deleteUser('${u.username}')" class="bg-red-600 hover:bg-red-700 px-2 py-1 rounded text-xs">Устгах</button>
+                        ` : ''}
+                    </td>
+                </tr>
+            `).join('');
+        }
 
-    <h3>Сурагчид</h3>
-    <div id="teacherStudents"></div>
+        function promoteUser(username, role, title) {
+            let u = users.find(x => x.username === username);
+            if (u) {
+                u.role = role;
+                u.title = title;
+                saveData();
+                renderAdminTable();
+                alert(`${username} хэрэглэгчид "${title}" цол амжилттай олгогдлоо!`);
+            }
+        }
 
-    <h3>Илгээсэн дүн</h3>
-    <div id="teacherGrades"></div>
+        function deleteUser(username) {
+            if (confirm(`Та ${username} хэрэглэгчийг устгахдаа итгэлтэй байна уу?`)) {
+                users = users.filter(x => x.username !== username);
+                saveData();
+                initApp();
+            }
+        }
 
-    <button onclick="teacherLogout()">Гарах</button>
-  </div>
-</section>
-
-</main>
-
-<script src="script.js"></script>
-
+        // Run app on load
+        window.onload = initApp;
+    </script>
 </body>
 </html>
-
