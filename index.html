@@ -1,0 +1,223 @@
+
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Монгол 7В анги</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header>
+  <h1>🇲🇳 Монгол 7В анги</h1>
+  <p>Нэг анги. Нэг хамт олон.</p>
+  <p>7В ангийн цахим орчин</p>
+</header>
+
+<nav>
+  <button onclick="showPage('home')">Нүүр</button>
+  <button onclick="showPage('profiles')">Сурагчид</button>
+  <button onclick="showPage('couples')">Хосууд</button>
+  <button onclick="showPage('chat')">Чат</button>
+  <button onclick="showPage('games')">Тоглоом</button>
+  <button onclick="showPage('grades')">Дүн</button>
+  <button onclick="showPage('teacher')">Багш</button>
+</nav>
+
+<main>
+
+<section id="home" class="page active">
+  <h2>Нүүр хуудас</h2>
+
+  <div class="grid">
+    <div class="card">
+      <h3>Сурагчид</h3>
+      <h1 id="studentCount">0</h1>
+    </div>
+
+    <div class="card">
+      <h3>Хосууд</h3>
+      <h1 id="coupleCount">0</h1>
+    </div>
+
+    <div class="card">
+      <h3>Тоглоомууд</h3>
+      <h1>6+</h1>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Зар мэдээлэл</h3>
+    <div id="announcements"></div>
+  </div>
+
+  <div class="card">
+    <h3>Өөрийн профайл үүсгэх</h3>
+
+    <input id="name" placeholder="Нэр эсвэл хоч">
+    <input id="height" placeholder="Өндөр (заавал биш)">
+    <input id="sport" placeholder="Дуртай спорт">
+    <input id="hobbies" placeholder="Дуртай зүйлс">
+    <input id="favoriteGames" placeholder="Дуртай тоглоом">
+    <textarea id="about" placeholder="Өөрийгөө танилцуул"></textarea>
+
+    <button onclick="createProfile()">Профайл үүсгэх</button>
+  </div>
+</section>
+
+<section id="profiles" class="page">
+  <h2>Манай сурагчид</h2>
+  <div id="studentList" class="grid"></div>
+</section>
+
+<section id="couples" class="page">
+  <h2>Хосууд ба найзууд</h2>
+
+  <div class="card">
+    <h3>Хос үүсгэх</h3>
+
+    <select id="person1"></select>
+    <select id="person2"></select>
+
+    <button onclick="createCouple()">Хос үүсгэх</button>
+  </div>
+
+  <div id="coupleList" class="grid"></div>
+</section>
+
+<section id="chat" class="page">
+  <h2>Ангийн чат</h2>
+
+  <div class="card">
+    <div id="messages"></div>
+
+    <input id="chatName" placeholder="Хоч">
+    <input id="chatInput" placeholder="Мессеж бичих">
+
+    <button onclick="sendMessage()">Илгээх</button>
+  </div>
+</section>
+
+<section id="games" class="page">
+  <h2>Ангийн тоглоомууд</h2>
+
+  <div class="grid">
+
+    <div class="card">
+      <h3>Зураг таах</h3>
+      <p>Зураг зурж найзуудаараа таалгаарай.</p>
+      <button onclick="startDrawing()">Тоглох</button>
+    </div>
+
+    <div class="card">
+      <h3>Тооны тоглоом</h3>
+      <input id="guess" type="number" placeholder="1-100">
+      <button onclick="checkGuess()">Таах</button>
+      <p id="guessResult"></p>
+    </div>
+
+    <div class="card">
+      <h3>Чулуу, даавуу, хайч</h3>
+      <button onclick="rps('Rock')">🪨</button>
+      <button onclick="rps('Paper')">📄</button>
+      <button onclick="rps('Scissors')">✂️</button>
+      <p id="rpsResult"></p>
+    </div>
+
+    <div class="card">
+      <h3>7В-г хэр сайн мэдэх вэ?</h3>
+      <p>Манай анги аль вэ?</p>
+      <button onclick="quiz('7В')">7В</button>
+      <button onclick="quiz('8А')">8А</button>
+      <button onclick="quiz('9Б')">9Б</button>
+      <p id="quizResult"></p>
+    </div>
+
+    <div class="card">
+      <h3>Зураг зурах</h3>
+      <canvas id="gameCanvas" width="800" height="350"></canvas>
+      <button onclick="clearCanvas()">Арилгах</button>
+    </div>
+
+    <div class="card">
+      <h3>Ангийн асуулт</h3>
+      <p>Өөрийн дуртай тоглоомоо бичээрэй.</p>
+      <input id="gameAnswer" placeholder="Дуртай тоглоом">
+      <button onclick="submitGameAnswer()">Илгээх</button>
+      <p id="gameAnswerResult"></p>
+    </div>
+
+  </div>
+</section>
+
+<section id="grades" class="page">
+  <h2>Сурагчдын дүн</h2>
+
+  <div class="card">
+    <h3>Дүнгээ оруулах</h3>
+
+    <input id="gradeName" placeholder="Сурагчийн нэр">
+
+    <select id="gradeSubject">
+      <option value="">Хичээл сонгох</option>
+      <option>Математик</option>
+      <option>Монгол хэл</option>
+      <option>Англи хэл</option>
+      <option>Физик</option>
+      <option>Хими</option>
+      <option>Биологи</option>
+      <option>Түүх</option>
+      <option>Газарзүй</option>
+    </select>
+
+    <input id="gradeValue" type="number" min="0" max="100"
+      placeholder="Дүн (0-100)">
+
+    <button onclick="submitGrade()">Дүн илгээх</button>
+  </div>
+
+  <div class="card">
+    <h3>Илгээсэн дүн</h3>
+    <div id="gradeList"></div>
+  </div>
+</section>
+
+<section id="teacher" class="page">
+  <h2>Багшийн хэсэг</h2>
+
+  <div class="card" id="teacherLogin">
+    <input id="teacherPassword" type="password"
+      placeholder="Багшийн нууц үг">
+
+    <button onclick="teacherLogin()">Нэвтрэх</button>
+    <p id="teacherResult"></p>
+  </div>
+
+  <div class="card" id="teacherDashboard" style="display:none">
+    <h2>👑 7В Classroom Master</h2>
+    <h3>Багшийн самбар</h3>
+
+    <textarea id="announcementInput"
+      placeholder="Зар мэдээлэл бичих"></textarea>
+
+    <button onclick="postAnnouncement()">Зар оруулах</button>
+
+    <h3>Сурагчид</h3>
+    <div id="teacherStudents"></div>
+
+    <h3>Илгээсэн дүн</h3>
+    <div id="teacherGrades"></div>
+
+    <button onclick="teacherLogout()">Гарах</button>
+  </div>
+</section>
+
+</main>
+
+<script src="script.js"></script>
+
+</body>
+</html>
+
